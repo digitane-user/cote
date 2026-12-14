@@ -7,11 +7,14 @@ const { WebSocketServer, WebSocket } = require("ws");
 
 const scrypt = promisify(crypto.scrypt);
 const PORT = Number(process.env.PORT || 4173);
-const DATA_FILE = path.join(__dirname, "data.json");
+const DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : __dirname;
+const DATA_FILE = path.join(DATA_DIR, "data.json");
 const SESSION_COOKIE = "mellow_session";
 const SESSION_LIFETIME = 30 * 24 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 2_800_000;
 const socketsByUser = new Map();
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
 
 function loadDatabase() {
   if (!fs.existsSync(DATA_FILE)) {
