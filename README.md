@@ -13,13 +13,12 @@ SNSの小規模なセルフホスト用MVPです。Web画面は `index.html` 1�
 
 ## GitHubへ登録
 
-このフォルダーはGitリポジトリとして初期化済みです。GitHubで空のリポジトリを作成し、そのURLを設定してから、次のコマンドでコードを公開します。
+このフォルダーはGitリポジトリとして初期化済みで、`origin` は `https://github.com/digitane-user/cote.git` に設定されています。変更をGitHubへ反映する場合は、次のコマンドを実行します。
 
 ```powershell
-git remote add origin https://github.com/<ユーザー名>/<リポジトリ名>.git
 git add .
-git commit -m "Initial mellow SNS app"
-git push -u origin main
+git commit -m "Update mellow SNS app"
+git push
 ```
 
 `.gitignore` により、`node_modules`、ユーザーデータベース、`.env` はGitHubへ追加されません。GitHub PagesだけではNode.js/WebSocketサーバーは実行できないため、アプリ本体はNode.js対応ホスティングにデプロイしてください。
