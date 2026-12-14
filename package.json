@@ -1,0 +1,12 @@
+{
+  "name": "mellow-social",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small self-hosted social network MVP",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

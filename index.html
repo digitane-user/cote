@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>mellow — つながる、日々。</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7fb;
+      --surface: #fff;
+      --surface-muted: #f7f7fa;
+      --text: #20212b;
+      --muted: #8b8d9b;
+      --line: #ececf2;
+      --primary: #635bdb;
+      --primary-soft: #f0efff;
+      --pink: #e86c94;
+      --green: #39a985;
+      --shadow: 0 8px 28px rgba(34, 35, 57, .055);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.6 "Segoe UI", "Noto Sans JP", Meiryo, sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    .topbar {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      height: 68px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+      width: min(1240px, calc(100% - 40px));
+      height: 100%;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 220px minmax(240px, 1fr) 220px;
+      align-items: center;
+      gap: 30px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      width: fit-content;
+      border: 0;
+      background: transparent;
+      font-size: 23px;
+      font-weight: 850;
+      letter-spacing: -1.3px;
+    }
+    .brand-mark {
+      width: 31px;
+      height: 31px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      color: white;
+      background: linear-gradient(145deg, #827af2, #5c54ce);
+      font-size: 17px;
+      box-shadow: 0 5px 12px rgba(99,91,219,.26);
+    }
+    .search {
+      position: relative;
+      width: min(100%, 470px);
+      justify-self: center;
+    }
+    .search svg {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      width: 18px;
+      color: #a1a2ad;
+    }
+    .search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 15px 0 42px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      outline: 0;
+      background: #f3f4f8;
+      color: var(--text);
+    }
+    .search input:focus { border-color: #d7d4ff; background: white; }
+    .top-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .icon-btn {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      color: #656777;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--surface-muted); color: var(--primary); }
+    .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .notification-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border: 2px solid white;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+    .avatar {
+      --avatar-color: #9b8cdf;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 50%;
+      color: white;
+      background: var(--avatar-color);
+      font-weight: 750;
+      letter-spacing: -.3px;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar.small { width: 37px; height: 37px; font-size: 12px; }
+    .avatar.large { width: 82px; height: 82px; font-size: 23px; }
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      font-weight: 700;
+    }
+
+    .layout {
+      width: min(1240px, calc(100% - 40px));
+      margin: 25px auto 70px;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 620px) 290px;
+      gap: 30px;
+      align-items: start;
+    }
+    .left-column, .right-column { position: sticky; top: 91px; }
+    .side-card, .panel, .post, .composer-card, .story-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .profile-card { padding: 19px; margin-bottom: 14px; }
+    .profile-card-top { display: flex; align-items: center; gap: 11px; }
+    .profile-card-name { min-width: 0; }
+    .profile-card-name strong, .profile-card-name span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-card-name span { color: var(--muted); font-size: 12px; }
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 17px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+    .profile-stats strong, .profile-stats span { display: block; }
+    .profile-stats strong { font-size: 15px; }
+    .profile-stats span { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .nav-card { padding: 8px; }
+    .nav-item {
+      width: 100%;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      color: #676977;
+      text-align: left;
+      font-weight: 650;
+    }
+    .nav-item:hover { background: #f8f8fc; }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); }
+    .nav-item svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-count {
+      min-width: 21px;
+      height: 21px;
+      margin-left: auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fcebf1;
+      color: #d6547f;
+      font-size: 11px;
+    }
+    .nav-bottom { margin-top: 14px; padding: 0 10px; color: #a3a4af; font-size: 11px; line-height: 2; }
+
+    .main-column { min-width: 0; }
+    .welcome {
+      margin: 0 0 17px;
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+    }
+    .welcome h1 { margin: 0; font-size: 23px; letter-spacing: -.7px; }
+    .welcome p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .feed-tabs { display: flex; gap: 17px; }
+    .feed-tabs button {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: 5px 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .feed-tabs button.active { border-color: var(--primary); color: var(--primary); }
+    .stories {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 17px;
+      padding: 15px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stories::-webkit-scrollbar { display: none; }
+    .story {
+      flex: 0 0 63px;
+      width: 63px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: center;
+    }
+    .story-ring {
+      width: 55px;
+      height: 55px;
+      margin: 0 auto 5px;
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #f8a56b, #dd57a5, #735ce2);
+    }
+    .story-ring .avatar { width: 49px; height: 49px; border: 2px solid white; }
+    .story.add-story .story-ring { background: #eeedf4; }
+    .story.add-story .avatar { background: white; color: var(--primary); font-size: 23px; }
+    .story span:last-child { display: block; overflow: hidden; color: #70717e; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .composer-card { padding: 17px; margin-bottom: 17px; }
+    .composer-top { display: flex; gap: 12px; align-items: flex-start; }
+    .composer-input {
+      flex: 1;
+      min-height: 54px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: #f7f7fa;
+      color: var(--text);
+    }
+    .composer-input:focus { box-shadow: inset 0 0 0 1px #dad7ff; background: #fff; }
+    .composer-input::placeholder { color: #9b9ca8; }
+    .composer-bottom { display: flex; align-items: center; justify-content: space-between; margin: 12px 0 0 53px; }
+    .composer-tools { display: flex; gap: 6px; }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: transparent;
+      color: #7d7e8a;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .tool-btn:hover { background: var(--surface-muted); color: var(--primary); }
+    .tool-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .publish-btn, .primary-btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 9px 17px;
+      background: var(--primary);
+      color: white;
+      font-weight: 750;
+      box-shadow: 0 4px 11px rgba(99,91,219,.2);
+    }
+    .publish-btn:hover, .primary-btn:hover { background: #5149ca; }
+    .publish-btn:disabled { cursor: not-allowed; opacity: .48; }
+    .image-preview { position: relative; display: none; width: fit-content; margin: 12px 0 0 53px; }
+    .image-preview.show { display: block; }
+    .image-preview img { max-width: 190px; max-height: 140px; border-radius: 12px; object-fit: cover; }
+    .remove-image { position: absolute; top: 5px; right: 5px; width: 25px; height: 25px; border: 0; border-radius: 50%; background: rgba(20,20,30,.7); color: white; }
+
+    .feed { display: grid; gap: 15px; }
+    .post { padding: 17px; }
+    .post-head { display: flex; align-items: center; gap: 10px; }
+    .post-author { flex: 1; min-width: 0; }
+    .post-author strong { display: block; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .post-author .handle { color: var(--muted); font-size: 11px; }
+    .post-time { color: #a1a2ad; font-size: 11px; }
+    .post-menu { margin-left: 2px; }
+    .post-text { margin: 13px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.8; }
+    .post-text .tag { color: var(--primary); font-weight: 650; }
+    .post-image { display: block; width: 100%; max-height: 430px; margin: 9px 0 12px; border-radius: 14px; background: #f1f0f7; object-fit: cover; }
+    .post-location { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 11px; color: #848592; font-size: 11px; }
+    .post-location svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .post-stats { display: flex; justify-content: space-between; padding: 9px 2px 8px; border-bottom: 1px solid var(--line); color: #9697a2; font-size: 11px; }
+    .post-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding-top: 7px; }
+    .post-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 3px;
+      background: transparent;
+      color: #858692;
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .post-action:hover { background: #f7f7fa; }
+    .post-action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .post-action.liked { color: #e65d88; }
+    .post-action.liked svg { fill: #ffe4ed; }
+    .post-action.saved { color: var(--primary); }
+    .comments { display: none; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .comments.open { display: block; }
+    .comment-list { display: grid; gap: 9px; }
+    .comment { display: flex; align-items: flex-start; gap: 8px; }
+    .comment .avatar { width: 29px; height: 29px; font-size: 10px; }
+    .comment-body { flex: 1; border-radius: 12px; padding: 8px 10px; background: #f7f7fa; font-size: 11px; }
+    .comment-body strong { margin-right: 5px; }
+    .comment-form { display: flex; gap: 8px; margin-top: 10px; }
+    .comment-form input { flex: 1; min-width: 0; height: 36px; border: 1px solid var(--line); border-radius: 11px; outline: 0; padding: 0 10px; }
+    .comment-form button { border: 0; border-radius: 10px; padding: 0 12px; background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .empty-state { padding: 40px 20px; text-align: center; color: var(--muted); }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--text); font-size: 16px; }
+
+    .right-column { display: grid; gap: 14px; }
+    .panel { padding: 17px; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+    .panel-heading h2 { margin: 0; font-size: 14px; }
+    .panel-heading button { border: 0; padding: 0; background: transparent; color: var(--primary); font-size: 11px; font-weight: 700; }
+    .trend { display: block; width: 100%; padding: 9px 0; border: 0; border-bottom: 1px solid #f1f1f5; background: transparent; text-align: left; }
+    .trend:last-child { border-bottom: 0; }
+    .trend small, .trend span, .trend strong { display: block; }
+    .trend small { color: #9b9ca7; font-size: 10px; }
+    .trend strong { margin: 2px 0; font-size: 12px; }
+    .trend span { color: #9b9ca7; font-size: 10px; }
+    .suggestion { display: flex; align-items: center; gap: 9px; padding: 8px 0; }
+    .suggestion-info { flex: 1; min-width: 0; }
+    .suggestion-info strong, .suggestion-info span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .suggestion-info strong { font-size: 11px; }
+    .suggestion-info span { color: var(--muted); font-size: 10px; }
+    .follow-btn { border: 1px solid #dad8f4; border-radius: 9px; padding: 6px 9px; background: white; color: var(--primary); font-size: 10px; font-weight: 750; }
+    .follow-btn.following { border-color: var(--line); color: #777987; }
+    .mini-footer { padding: 0 5px; color: #a0a1ac; font-size: 10px; line-height: 1.9; }
+
+    .dm-view {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      min-height: 600px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: white;
+      box-shadow: var(--shadow);
+    }
+    .dm-view[hidden] { display: none; }
+    .dm-sidebar { min-width: 0; border-right: 1px solid var(--line); }
+    .dm-sidebar-head { padding: 15px 13px 10px; border-bottom: 1px solid var(--line); }
+    .dm-sidebar-head h2 { margin: 0 0 10px; font-size: 16px; }
+    .dm-search-wrap { position: relative; }
+    .dm-search-wrap svg { position: absolute; width: 15px; top: 9px; left: 10px; color: #a1a2ad; }
+    .dm-search-wrap input { width: 100%; height: 34px; border: 0; border-radius: 9px; background: #f5f5f8; padding: 0 8px 0 31px; outline: 0; font-size: 11px; }
+    .dm-search-results { max-height: 210px; overflow: auto; }
+    .dm-search-result, .dm-conversation {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      padding: 10px;
+      background: white;
+      text-align: left;
+    }
+    .dm-search-result:hover, .dm-conversation:hover { background: #f8f8fb; }
+    .dm-search-result .avatar, .dm-conversation .avatar { width: 34px; height: 34px; font-size: 11px; }
+    .dm-person { min-width: 0; flex: 1; }
+    .dm-person strong, .dm-person span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dm-person strong { font-size: 11px; }
+    .dm-person span { color: var(--muted); font-size: 10px; }
+    .dm-section-label { padding: 12px 12px 5px; color: #9b9ca7; font-size: 10px; font-weight: 750; text-transform: uppercase; }
+    .dm-conversation.active { background: var(--primary-soft); }
+    .dm-conversation .last-message { color: var(--muted); font-size: 10px; }
+    .dm-main { min-width: 0; display: flex; flex-direction: column; }
+    .dm-placeholder { flex: 1; display: grid; place-content: center; padding: 20px; color: var(--muted); text-align: center; }
+    .dm-placeholder strong { display: block; margin-bottom: 5px; color: var(--text); font-size: 16px; }
+    .dm-chat-head { display: flex; align-items: center; gap: 9px; min-height: 63px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .dm-chat-head .dm-person strong { font-size: 12px; }
+    .dm-message-list { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding: 14px; }
+    .dm-empty { margin: auto; color: var(--muted); font-size: 11px; text-align: center; }
+    .dm-bubble-row { display: flex; justify-content: flex-start; }
+    .dm-bubble-row.mine { justify-content: flex-end; }
+    .dm-bubble { max-width: 82%; padding: 9px 12px; border-radius: 15px 15px 15px 4px; background: #f1f1f6; overflow-wrap: anywhere; font-size: 12px; white-space: pre-wrap; }
+    .dm-bubble-row.mine .dm-bubble { border-radius: 15px 15px 4px 15px; background: var(--primary); color: white; }
+    .dm-bubble time { display: block; margin-top: 3px; opacity: .65; font-size: 9px; text-align: right; }
+    .dm-compose { display: flex; gap: 7px; padding: 10px; border-top: 1px solid var(--line); }
+    .dm-compose input { min-width: 0; flex: 1; height: 38px; border: 1px solid var(--line); border-radius: 12px; outline: 0; padding: 0 11px; font-size: 11px; }
+    .dm-compose button { width: 39px; border: 0; border-radius: 12px; background: var(--primary); color: white; font-size: 17px; }
+    .auth-card { width: min(440px, 100%); }
+    .auth-brand { margin: 4px auto 10px; justify-content: center; }
+    .auth-intro { margin: 0 0 17px; color: var(--muted); text-align: center; font-size: 12px; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; border-radius: 11px; background: #f4f4f8; }
+    .auth-tabs button { border: 0; border-radius: 8px; padding: 8px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .auth-tabs button.active { background: white; color: var(--primary); box-shadow: 0 2px 6px rgba(34,35,57,.08); }
+    .auth-form { display: grid; gap: 11px; margin-top: 15px; }
+    .auth-form label { display: grid; gap: 5px; color: #696b79; font-size: 11px; font-weight: 700; }
+    .auth-form input { width: 100%; height: 41px; border: 1px solid var(--line); border-radius: 10px; outline: 0; padding: 0 11px; }
+    .auth-form input:focus { border-color: #c4c0fa; }
+    .auth-error { min-height: 18px; margin: 0; color: #c54d6e; font-size: 11px; text-align: center; }
+    .auth-help { margin: 11px 0 0; color: #999aa5; font-size: 10px; text-align: center; }
+
+    .modal {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(29,30,42,.35);
+      backdrop-filter: blur(5px);
+    }
+    .modal.open { display: grid; }
+    .modal-card { width: min(470px, 100%); max-height: min(90vh, 750px); overflow: auto; border: 1px solid var(--line); border-radius: 20px; padding: 21px; background: white; box-shadow: 0 20px 70px rgba(25,25,40,.2); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .close-btn { width: 32px; height: 32px; border: 0; border-radius: 10px; background: #f4f4f7; color: #666; font-size: 19px; }
+    .profile-edit { display: grid; gap: 13px; }
+    .profile-edit label { display: grid; gap: 5px; color: #70717d; font-size: 12px; font-weight: 700; }
+    .profile-edit input, .profile-edit textarea { width: 100%; border: 1px solid var(--line); border-radius: 11px; outline: 0; padding: 10px; color: var(--text); }
+    .profile-edit textarea { min-height: 75px; resize: vertical; }
+    .profile-edit input:focus, .profile-edit textarea:focus { border-color: #c4c0fa; }
+    .profile-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .secondary-btn { border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; background: white; }
+    .profile-view { text-align: center; }
+    .cover { height: 105px; margin: -21px -21px 0; border-radius: 20px 20px 0 0; background: linear-gradient(120deg, #d9d5ff, #f4dce9 50%, #d7eafa); }
+    .profile-view .avatar { margin: -40px auto 8px; border: 4px solid white; }
+    .profile-view h2 { margin: 0; font-size: 19px; }
+    .profile-view .handle { color: var(--muted); font-size: 12px; }
+    .profile-view p { color: #686a78; font-size: 12px; }
+    .profile-view-stats { display: flex; justify-content: center; gap: 24px; margin: 13px 0; color: var(--muted); font-size: 11px; }
+    .profile-view-stats strong { color: var(--text); }
+
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 190px minmax(0, 1fr); gap: 20px; }
+      .right-column { display: none; }
+      .topbar-inner { grid-template-columns: 190px minmax(180px, 1fr) 190px; gap: 20px; }
+    }
+    @media (max-width: 700px) {
+      .topbar { height: 58px; }
+      .topbar-inner { width: calc(100% - 26px); grid-template-columns: 1fr auto; gap: 10px; }
+      .brand { font-size: 20px; }
+      .brand-mark { width: 28px; height: 28px; }
+      .search { grid-column: 1 / -1; grid-row: 2; display: none; position: absolute; top: 62px; left: 13px; width: calc(100% - 26px); }
+      .search.show { display: block; }
+      .top-actions { grid-column: 2; grid-row: 1; }
+      .top-actions .user-menu span { display: none; }
+      .layout { display: block; width: min(620px, calc(100% - 22px)); margin: 16px auto 75px; }
+      .left-column { position: static; }
+      .profile-card { display: none; }
+      .nav-card { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 5px 4px max(5px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(34,35,57,.06); }
+      .nav-item { min-height: 47px; flex-direction: column; justify-content: center; gap: 1px; padding: 3px 1px; font-size: 9px; }
+      .nav-item svg { width: 19px; height: 19px; }
+      .nav-count { position: absolute; margin: -25px 0 0 22px; min-width: 15px; height: 15px; font-size: 8px; }
+      .nav-bottom { display: none; }
+      .welcome { align-items: center; }
+      .welcome h1 { font-size: 20px; }
+      .feed-tabs { gap: 12px; }
+      .stories { padding: 12px; }
+      .composer-card { padding: 13px; }
+      .composer-bottom { margin-left: 0; }
+      .tool-btn { padding: 7px; }
+      .tool-btn span { display: none; }
+      .image-preview { margin-left: 0; }
+      .post { padding: 14px; }
+      .post-actions { gap: 0; }
+      .post-action { gap: 4px; font-size: 10px; }
+      .dm-view { grid-template-columns: 108px minmax(0, 1fr); min-height: 68vh; }
+      .dm-sidebar-head { padding: 10px 7px; }
+      .dm-sidebar-head h2 { font-size: 13px; }
+      .dm-search-wrap input { font-size: 9px; padding-left: 26px; }
+      .dm-search-wrap svg { left: 7px; }
+      .dm-section-label { padding-left: 8px; font-size: 9px; }
+      .dm-conversation, .dm-search-result { gap: 5px; padding: 8px 5px; }
+      .dm-conversation .avatar, .dm-search-result .avatar { width: 28px; height: 28px; font-size: 9px; }
+      .dm-person strong { font-size: 9px; }
+      .dm-person span { font-size: 8px; }
+      .dm-chat-head { padding: 8px; }
+      .dm-message-list { padding: 9px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .post, .panel, .composer-card { animation: rise .35s ease both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" data-view="home" aria-label="mellow ホーム"><span class="brand-mark">m</span>mellow</button>
+      <label class="search" id="search-wrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="search-input" type="search" placeholder="人や投稿を検索..." aria-label="人や投稿を検索">
+      </label>
+      <div class="top-actions">
+        <button class="icon-btn" id="search-toggle" aria-label="検索" title="検索">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        </button>
+        <button class="icon-btn" data-view="notifications" aria-label="通知" title="通知">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <i class="notification-dot" id="notification-dot"></i>
+        </button>
+        <button class="user-menu" data-view="profile" aria-label="プロフィール">
+          <span class="avatar small" data-my-avatar>あ</span><span data-my-name>あなた</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="left-column">
+      <section class="side-card profile-card">
+        <div class="profile-card-top">
+          <span class="avatar" data-my-avatar>あ</span>
+          <div class="profile-card-name"><strong data-my-name>あなた</strong><span data-my-handle>@myday</span></div>
+        </div>
+        <div class="profile-stats">
+          <div><strong id="my-post-count">0</strong><span>投稿</span></div>
+          <div><strong id="my-following-count">12</strong><span>フォロー</span></div>
+          <div><strong id="my-follower-count">8</strong><span>フォロワー</span></div>
+        </div>
+      </section>
+      <nav class="side-card nav-card" aria-label="メインメニュー">
+        <button class="nav-item active" data-view="home">
+          <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></svg>ホーム
+        </button>
+        <button class="nav-item" data-view="explore">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M11 8v6m-3-3h6"/></svg>見つける
+        </button>
+        <button class="nav-item" data-view="messages">
+          <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg>DM<span class="nav-count" id="dm-unread-count" style="display:none"></span>
+        </button>
+        <button class="nav-item" data-view="compose">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>投稿
+        </button>
+        <button class="nav-item" data-view="notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>通知<span class="nav-count" id="nav-notification-count">3</span>
+        </button>
+        <button class="nav-item" data-view="bookmarks">
+          <svg viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>ブックマーク
+        </button>
+        <button class="nav-item" data-view="profile">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>プロフィール
+        </button>
+      </nav>
+      <div class="nav-bottom">利用規約　プライバシー　ヘルプ<br>© 2026 mellow social</div>
+    </aside>
+
+    <main class="main-column">
+      <div class="welcome">
+        <div><h1 id="page-title">おかえりなさい 👋</h1><p id="page-subtitle">今日の「いいね」を見つけよう。</p></div>
+        <div class="feed-tabs" id="feed-tabs">
+          <button class="active" data-feed="for-you">おすすめ</button>
+          <button data-feed="following">フォロー中</button>
+        </div>
+      </div>
+
+      <section class="side-card stories" id="stories" aria-label="ストーリー"></section>
+
+      <section class="composer-card" id="composer-card">
+        <div class="composer-top">
+          <span class="avatar" data-my-avatar>あ</span>
+          <textarea class="composer-input" id="post-input" maxlength="500" placeholder="今どんな気分？"></textarea>
+        </div>
+        <div class="image-preview" id="image-preview"><img id="preview-image" alt="投稿画像プレビュー"><button class="remove-image" id="remove-image" aria-label="画像を削除">×</button></div>
+        <div class="composer-bottom">
+          <div class="composer-tools">
+            <label class="tool-btn" for="post-image">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>写真</span>
+              <input id="post-image" type="file" accept="image/*" hidden>
+            </label>
+            <button class="tool-btn" id="location-button">
+              <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>場所</span>
+            </button>
+            <span id="location-label" style="align-self:center;color:#8b8d9b;font-size:11px"></span>
+          </div>
+          <button class="publish-btn" id="publish-button" disabled>投稿する</button>
+        </div>
+      </section>
+
+      <section class="feed" id="feed" aria-live="polite"></section>
+
+      <section class="dm-view" id="dm-view" hidden>
+        <aside class="dm-sidebar">
+          <div class="dm-sidebar-head">
+            <h2>メッセージ</h2>
+            <label class="dm-search-wrap">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <input id="dm-search" type="search" placeholder="ユーザーを検索">
+            </label>
+          </div>
+          <div id="dm-search-results" class="dm-search-results"></div>
+          <div class="dm-section-label">チャット</div>
+          <div id="dm-conversation-list"></div>
+        </aside>
+        <section class="dm-main" id="dm-main">
+          <div class="dm-placeholder"><div><strong>メッセージを選択</strong>ユーザーIDから実際のユーザーを検索してDMを始められます。</div></div>
+        </section>
+      </section>
+    </main>
+
+    <aside class="right-column">
+      <section class="panel">
+        <div class="panel-heading"><h2>🔥 話題のトピック</h2><button data-view="explore">もっと見る</button></div>
+        <div id="trends"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>✨ おすすめユーザー</h2><button id="refresh-users">更新</button></div>
+        <div id="suggestions"></div>
+      </section>
+      <div class="mini-footer">利用規約　プライバシー　Cookie<br>アクセシビリティ　広告について<br>© 2026 mellow</div>
+    </aside>
+  </div>
+
+  <div class="modal" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <section class="modal-card">
+      <div class="modal-head"><h2 id="profile-modal-title">プロフィール</h2><button class="close-btn" data-close-modal aria-label="閉じる">×</button></div>
+      <div id="profile-modal-content"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="story-modal" role="dialog" aria-modal="true" aria-label="ストーリー">
+    <section class="modal-card" style="text-align:center">
+      <div class="modal-head"><h2 id="story-title">ストーリー</h2><button class="close-btn" data-close-modal aria-label="閉じる">×</button></div>
+      <div id="story-content"></div>
+    </section>
+  </div>
+
+  <div class="modal open" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <section class="modal-card auth-card">
+      <div class="brand auth-brand"><span class="brand-mark">m</span>mellow</div>
+      <h2 id="auth-title" style="margin:0;text-align:center;font-size:21px">SNSを通じて巡り合おう</h2>
+      <p class="auth-intro">アカウントを作成して投稿・DMを始めましょう</p>
+      <div class="auth-tabs">
+        <button class="active" type="button" data-auth-mode="register">新規登録</button>
+        <button type="button" data-auth-mode="login">ログイン</button>
+      </div>
+      <form class="auth-form" id="auth-form">
+        <label id="auth-name-label">表示名<input id="auth-name" name="name" maxlength="30" autocomplete="name" required></label>
+        <label>ユーザーID<input id="auth-username" name="username" minlength="3" maxlength="24" autocomplete="username" placeholder="例: myname" required></label>
+        <label>パスワード<input id="auth-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+        <button class="primary-btn" id="auth-submit" type="submit">アカウントを作成</button>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+      </form>
+      <p class="auth-help" id="auth-help">パスワードは8文字以上。ユーザーIDは英数字・_・. が使えます。</p>
+    </section>
+  </div>
+
+  <script>
+    const ICONS = {
+      home: '<svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></svg>',
+      search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+      chat: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg>',
+      heart: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>',
+      bookmark: '<svg viewBox="0 0 24 24"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg>',
+      share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 7 6.8 4"/></svg>',
+      comment: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8Z"/></svg>'
+    };
+    let data = {
+      profile: { name: "", handle: "", bio: "", avatar: "?", color: "#7b72df", image: "" },
+      users: [], posts: [], notifications: []
+    };
+    let activeView = "home";
+    let activeFeed = "for-you";
+    let selectedImage = "";
+    let selectedLocation = "";
+    let searchQuery = "";
+    let conversations = [];
+    let currentConversationId = "";
+    let currentMessages = [];
+    let socket = null;
+    let realtimeGeneration = 0;
+    let authMode = "register";
+    let currentUserId = "";
+    let dmSearchTimer = 0;
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+    async function api(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers }
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || `通信に失敗しました (${response.status})`);
+      return payload;
+    }
+
+    async function reloadData() {
+      const payload = await api("/api/bootstrap");
+      data = {
+        profile: payload.profile,
+        users: payload.users,
+        posts: payload.posts,
+        notifications: payload.notifications
+      };
+      currentUserId = payload.profile.id;
+      renderAll();
+      if (activeView === "messages") await loadConversations();
+    }
+
+    async function requireLogin() {
+      try {
+        await reloadData();
+        $("#auth-modal").classList.remove("open");
+        connectRealtime();
+      } catch (error) {
+        if (error.message !== "ログインしてください") console.error("Could not load mellow:", error);
+        $("#auth-modal").classList.add("open");
+      }
+    }
+
+    async function authRequest(mode, formData) {
+      const body = {
+        name: formData.get("name"),
+        username: formData.get("username"),
+        password: formData.get("password")
+      };
+      const result = await api(mode === "register" ? "/api/register" : "/api/login", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+      data.profile = result.user;
+      currentUserId = result.user.id;
+      $("#auth-modal").classList.remove("open");
+      await reloadData();
+      connectRealtime();
+    }
+
+    function connectRealtime() {
+      if (socket) socket.close();
+      const generation = ++realtimeGeneration;
+      const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      socket = new WebSocket(`${protocol}//${location.host}/ws`);
+      socket.addEventListener("message", async (event) => {
+        let payload;
+        try { payload = JSON.parse(event.data); }
+        catch (error) { console.error("Invalid realtime event:", error); return; }
+        if (payload.type === "dm:message") {
+          if (payload.message.conversationId === currentConversationId &&
+              !currentMessages.some((message) => message.id === payload.message.id)) {
+            currentMessages.push(payload.message);
+            renderMessages();
+            if (payload.message.senderId !== currentUserId) {
+              await api(`/api/conversations/${encodeURIComponent(currentConversationId)}`)
+                .catch((error) => console.error("Could not mark messages read:", error));
+            }
+          }
+          await loadConversations();
+        }
+        if (payload.type === "conversations:refresh") await loadConversations();
+        if (payload.type === "feed:refresh" || payload.type === "profile:updated") {
+          await reloadData();
+        }
+      });
+      socket.addEventListener("close", () => {
+        if (currentUserId && generation === realtimeGeneration) setTimeout(connectRealtime, 2500);
+      });
+    }
+
+    function showDmError(error) {
+      console.error("DM operation failed:", error);
+      $("#dm-search-results").innerHTML =
+        `<div class="empty-state" style="padding:10px">${escapeHtml(error.message || "DMを読み込めません")}</div>`;
+    }
+
+    async function loadConversations() {
+      const payload = await api("/api/conversations");
+      conversations = payload.conversations;
+      renderConversations();
+    }
+
+    function renderConversations() {
+      const list = $("#dm-conversation-list");
+      const unreadTotal = conversations.reduce((total, conversation) => total + conversation.unread, 0);
+      $("#dm-unread-count").textContent = unreadTotal > 9 ? "9+" : unreadTotal;
+      $("#dm-unread-count").style.display = unreadTotal ? "grid" : "none";
+      if (!conversations.length) {
+        list.innerHTML = '<div class="empty-state" style="padding:12px 6px;font-size:10px">まだ会話がありません。上でユーザーIDを検索してDMを始めましょう。</div>';
+        return;
+      }
+      list.innerHTML = conversations.map((conversation) => `<button class="dm-conversation ${conversation.id === currentConversationId ? "active" : ""}" data-conversation="${escapeHtml(conversation.id)}">
+        ${avatar(conversation.user)}
+        <span class="dm-person"><strong>${escapeHtml(conversation.user.name)}</strong><span class="last-message">${escapeHtml(conversation.lastMessage?.text || "会話を始めましょう")}</span></span>
+        ${conversation.unread ? `<span class="nav-count">${conversation.unread}</span>` : ""}
+      </button>`).join("");
+    }
+
+    function renderMessages() {
+      const conversation = conversations.find((entry) => entry.id === currentConversationId);
+      const other = conversation?.user;
+      if (!other) {
+        $("#dm-main").innerHTML = '<div class="dm-placeholder"><div><strong>メッセージを選択</strong>相手を検索して会話を始めましょう。</div></div>';
+        return;
+      }
+      $("#dm-main").innerHTML = `<header class="dm-chat-head">${avatar(other)}<span class="dm-person"><strong>${escapeHtml(other.name)}</strong><span>@${escapeHtml(other.handle)}</span></span><button class="icon-btn" data-dm-profile="${escapeHtml(other.id)}" aria-label="プロフィール">⋯</button></header>
+        <div class="dm-message-list" id="dm-message-list">${currentMessages.length ? currentMessages.map((message) => `<div class="dm-bubble-row ${message.senderId === currentUserId ? "mine" : ""}"><div class="dm-bubble">${escapeHtml(message.text)}<time>${new Date(message.createdAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}</time></div></div>`).join("") : '<div class="dm-empty">ここから会話が始まります 👋</div>'}</div>
+        <form class="dm-compose" id="dm-compose"><input name="message" maxlength="2000" autocomplete="off" placeholder="メッセージを入力..." aria-label="メッセージ"><button aria-label="送信">➤</button></form>`;
+      const list = $("#dm-message-list");
+      list.scrollTop = list.scrollHeight;
+    }
+
+    async function openConversation(conversationId) {
+      currentConversationId = conversationId;
+      currentMessages = [];
+      renderConversations();
+      const payload = await api(`/api/conversations/${encodeURIComponent(conversationId)}`);
+      currentMessages = payload.messages;
+      await loadConversations();
+      renderMessages();
+    }
+
+    async function startConversation(userId) {
+      try {
+        const result = await api(`/api/conversations/with/${encodeURIComponent(userId)}`, {
+          method: "POST", body: "{}"
+        });
+        await loadConversations();
+        await openConversation(result.conversation.id);
+        $("#dm-search").value = "";
+        $("#dm-search-results").innerHTML = "";
+      } catch (error) { showDmError(error); }
+    }
+
+    $("#dm-conversation-list").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-conversation]");
+      if (button) openConversation(button.dataset.conversation).catch(showDmError);
+    });
+
+    $("#dm-search").addEventListener("input", (event) => {
+      clearTimeout(dmSearchTimer);
+      const query = event.target.value.trim();
+      if (query.length < 2) {
+        $("#dm-search-results").innerHTML = "";
+        return;
+      }
+      dmSearchTimer = setTimeout(async () => {
+        try {
+          const result = await api(`/api/users/search?q=${encodeURIComponent(query)}`);
+          $("#dm-search-results").innerHTML = result.users.length
+            ? result.users.map((user) => `<button class="dm-search-result" data-start-dm="${escapeHtml(user.id)}">${avatar(user)}<span class="dm-person"><strong>${escapeHtml(user.name)}</strong><span>@${escapeHtml(user.handle)}</span></span></button>`).join("")
+            : '<div class="empty-state" style="padding:8px;font-size:10px">ユーザーが見つかりません</div>';
+        } catch (error) { showDmError(error); }
+      }, 220);
+    });
+
+    $("#dm-search-results").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-start-dm]");
+      if (button) startConversation(button.dataset.startDm);
+    });
+
+    $("#dm-main").addEventListener("submit", async (event) => {
+      if (event.target.id !== "dm-compose") return;
+      event.preventDefault();
+      const input = event.target.elements.message;
+      const text = input.value.trim();
+      if (!text || !currentConversationId) return;
+      input.disabled = true;
+      try {
+        const result = await api(`/api/conversations/${encodeURIComponent(currentConversationId)}/messages`, {
+          method: "POST", body: JSON.stringify({ text })
+        });
+        if (!currentMessages.some((message) => message.id === result.message.id)) currentMessages.push(result.message);
+        await loadConversations();
+        renderMessages();
+        $("#dm-compose input").focus();
+      } catch (error) {
+        alert(error.message);
+        input.disabled = false;
+      }
+    });
+
+    $("#dm-main").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-dm-profile]");
+      if (button) openProfile(button.dataset.dmProfile);
+    });
+    const userFor = (id) => id === "me" || id === currentUserId ? data.profile : data.users.find((user) => user.id === id) || data.profile;
+    const initials = (user) => user.avatar || user.name?.slice(0, 1) || "?";
+    const avatar = (user, size = "") => {
+      const image = user.image ? `<img src="${escapeHtml(user.image)}" alt="">` : escapeHtml(initials(user));
+      return `<span class="avatar ${size}" style="--avatar-color:${escapeHtml(user.color || "#8b83cf")}">${image}</span>`;
+    };
+    const relativeTime = (time) => {
+      const minutes = Math.max(0, Math.floor((Date.now() - time) / 60000));
+      if (minutes < 1) return "たった今";
+      if (minutes < 60) return `${minutes}分前`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}時間前`;
+      return `${Math.floor(hours / 24)}日前`;
+    };
+    const shortNumber = (num) => num >= 10000 ? `${(num / 10000).toFixed(1)}万` : num >= 1000 ? `${(num / 1000).toFixed(1)}千` : String(num);
+
+    function renderProfileBits() {
+      $$("[data-my-avatar]").forEach((el) => {
+        el.style.setProperty("--avatar-color", data.profile.color);
+        el.innerHTML = data.profile.image ? `<img src="${escapeHtml(data.profile.image)}" alt="">` : escapeHtml(initials(data.profile));
+      });
+      $$("[data-my-name]").forEach((el) => { el.textContent = data.profile.name; });
+      $$("[data-my-handle]").forEach((el) => { el.textContent = `@${data.profile.handle}`; });
+      $("#my-post-count").textContent = data.posts.filter((post) => post.userId === "me").length;
+      $("#my-following-count").textContent = data.users.filter((user) => user.following).length;
+      $("#my-follower-count").textContent = shortNumber(data.profile.followers || 8);
+    }
+
+    function renderStories() {
+      const users = data.users.slice(0, 5);
+      $("#stories").innerHTML =
+        `<button class="story add-story" data-story="me"><span class="story-ring">${avatar(data.profile)}</span><span>ストーリー作成</span></button>` +
+        users.map((user) => `<button class="story" data-story="${escapeHtml(user.id)}"><span class="story-ring">${avatar(user)}</span><span>${escapeHtml(user.name.split(" ")[0])}</span></button>`).join("");
+    }
+
+    function formatPostText(text) {
+      return escapeHtml(text).replace(/(^|\s)(#[\p{L}\p{N}_]+)/gu, '$1<span class="tag">$2</span>');
+    }
+
+    function renderPost(post) {
+      const user = userFor(post.userId);
+      const comments = post.comments || [];
+      return `<article class="post" data-post="${escapeHtml(post.id)}">
+        <div class="post-head">
+          ${avatar(user, "small")}
+          <div class="post-author"><strong>${escapeHtml(user.name)} ${user.verified ? '<span style="color:#635bdb" title="認証済み">●</span>' : ""}</strong><span class="handle">@${escapeHtml(user.handle)} · ${relativeTime(post.createdAt)}</span></div>
+          <button class="icon-btn post-menu" data-post-menu aria-label="投稿メニュー" title="投稿メニュー"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+        </div>
+        <div class="post-text">${formatPostText(post.text)}</div>
+        ${post.image ? `<img class="post-image" src="${escapeHtml(post.image)}" alt="投稿画像" loading="lazy">` : ""}
+        ${post.location ? `<div class="post-location"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>${escapeHtml(post.location)}</div>` : ""}
+        <div class="post-stats"><span>${post.likes ? `💜 ${shortNumber(post.likes)} いいね` : "最初のいいねを送ろう"}</span><span>${comments.length}件のコメント</span></div>
+        <div class="post-actions">
+          <button class="post-action ${post.liked ? "liked" : ""}" data-action="like">${ICONS.heart}<span>${post.liked ? "いいね済み" : "いいね"}</span></button>
+          <button class="post-action" data-action="comments">${ICONS.comment}<span>コメント</span></button>
+          <button class="post-action" data-action="share">${ICONS.share}<span>シェア</span></button>
+          <button class="post-action ${post.saved ? "saved" : ""}" data-action="bookmark">${ICONS.bookmark}<span>${post.saved ? "保存済み" : "保存"}</span></button>
+        </div>
+        <div class="comments">
+          <div class="comment-list">${comments.map((comment) => {
+            const commenter = userFor(comment.userId);
+            return `<div class="comment">${avatar(commenter)}<div class="comment-body"><strong>${escapeHtml(commenter.name)}</strong>${escapeHtml(comment.text)}</div></div>`;
+          }).join("")}</div>
+          <form class="comment-form"><input name="comment" maxlength="240" placeholder="コメントを書く..." aria-label="コメントを書く"><button>送信</button></form>
+        </div>
+      </article>`;
+    }
+
+    function visiblePosts() {
+      let posts = [...data.posts].sort((a, b) => b.createdAt - a.createdAt);
+      if (activeView === "bookmarks") posts = posts.filter((post) => post.saved);
+      if (activeView === "profile") posts = posts.filter((post) => post.userId === "me");
+      if (activeFeed === "following" && activeView === "home") {
+        const followed = new Set(data.users.filter((user) => user.following).map((user) => user.id));
+        posts = posts.filter((post) => post.userId === "me" || followed.has(post.userId));
+      }
+      if (activeView === "explore" && !searchQuery) {
+        posts = posts.sort((a, b) => b.likes - a.likes);
+      }
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        posts = posts.filter((post) => {
+          const user = userFor(post.userId);
+          return post.text.toLowerCase().includes(query) || user.name.toLowerCase().includes(query) || user.handle.toLowerCase().includes(query);
+        });
+      }
+      return posts;
+    }
+
+    function renderFeed() {
+      const posts = visiblePosts();
+      const feed = $("#feed");
+      $("#feed").hidden = activeView === "messages";
+      $("#dm-view").hidden = activeView !== "messages";
+      if (activeView === "messages") return;
+      if (activeView === "notifications") {
+        renderNotifications();
+        return;
+      }
+      if (!posts.length) {
+        const title = activeView === "bookmarks" ? "保存した投稿はまだありません" : activeView === "profile" ? "投稿してみましょう" : "投稿が見つかりませんでした";
+        feed.innerHTML = `<div class="empty-state"><strong>${title}</strong>${activeView === "profile" ? "あなたの毎日をシェアしよう。" : "検索ワードを変えるか、新しい投稿を待ってみてください。"}</div>`;
+        return;
+      }
+      feed.innerHTML = posts.map(renderPost).join("");
+    }
+
+    function renderNotifications() {
+      const feed = $("#feed");
+      feed.innerHTML = `<section class="panel"><div class="panel-heading"><h2>🔔 あなたへの通知</h2><button id="mark-read">すべて既読</button></div>
+        ${data.notifications.length ? data.notifications.map((notice) => {
+          const user = userFor(notice.userId);
+          const icon = notice.kind === "like" ? "💜" : notice.kind === "follow" ? "👋" : "💬";
+          return `<div class="suggestion" style="border-top:1px solid #f1f1f5;padding:13px 2px">${avatar(user, "small")}<div class="suggestion-info"><strong>${escapeHtml(user.name)} ${escapeHtml(notice.text)}</strong><span>${relativeTime(notice.createdAt)}</span></div><span>${icon}</span></div>`;
+        }).join("") : '<div class="empty-state">新しい通知はありません</div>'}</section>`;
+      $("#mark-read")?.addEventListener("click", async () => {
+        try {
+          await api("/api/notifications/read", { method: "POST", body: "{}" });
+          await reloadData();
+        } catch (error) { alert(error.message); }
+      });
+    }
+
+    function renderTrends() {
+      const trends = [
+        ["ライフスタイル", "#今日の小さな幸せ", "2,481件の投稿"],
+        ["旅行 · トレンド", "#週末トリップ", "1,206件の投稿"],
+        ["フード · 人気", "#おうちカフェ", "892件の投稿"],
+        ["アート · トレンド", "#好きなものに囲まれて", "634件の投稿"]
+      ];
+      $("#trends").innerHTML = trends.map((item, index) => `<button class="trend" data-trend="${escapeHtml(item[1])}"><small>${index + 1} · ${item[0]}</small><strong>${item[1]}</strong><span>${item[2]}</span></button>`).join("");
+    }
+
+    function renderSuggestions() {
+      const suggestions = data.users.filter((user) => !user.following).slice(0, 3);
+      $("#suggestions").innerHTML = suggestions.length ? suggestions.map((user) => `<div class="suggestion" data-user="${escapeHtml(user.id)}">${avatar(user)}<div class="suggestion-info"><strong>${escapeHtml(user.name)}</strong><span>@${escapeHtml(user.handle)}</span></div><button class="follow-btn" data-follow="${escapeHtml(user.id)}">フォロー</button></div>`).join("") : '<div class="empty-state" style="padding:10px">おすすめは以上です ✨</div>';
+    }
+
+    function renderNotificationCount() {
+      const count = data.notifications.filter((notice) => !notice.read).length;
+      $("#nav-notification-count").textContent = count || "";
+      $("#nav-notification-count").style.display = count ? "grid" : "none";
+      $("#notification-dot").style.display = count ? "block" : "none";
+    }
+
+    function setView(view) {
+      activeView = view;
+      $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === view));
+      const titles = {
+        home: ["おかえりなさい 👋", "今日の「いいね」を見つけよう。"],
+        explore: ["見つける 🔎", "新しい好きと出会おう。"],
+        messages: ["メッセージ ✉", "ユーザーIDから相手を検索してDMできます。"],
+        compose: ["投稿を作成 ✍️", "写真や今の気持ちをシェアしよう。"],
+        notifications: ["通知 🔔", "あなたに届いたお知らせ。"],
+        bookmarks: ["ブックマーク 🔖", "あとで読みたい投稿。"],
+        profile: ["あなたのプロフィール", "あなたの投稿を振り返ろう。"]
+      };
+      $("#page-title").textContent = titles[view]?.[0] || titles.home[0];
+      $("#page-subtitle").textContent = titles[view]?.[1] || titles.home[1];
+      $("#feed-tabs").style.display = view === "home" ? "flex" : "none";
+      $("#stories").style.display = view === "home" ? "flex" : "none";
+      $("#composer-card").style.display = view === "home" || view === "profile" || view === "compose" ? "block" : "none";
+      renderFeed();
+      if (view === "notifications") {
+        api("/api/notifications/read", { method: "POST", body: "{}" })
+          .then(reloadData)
+          .catch((error) => console.error("Could not mark notifications read:", error));
+      }
+      if (view === "messages") loadConversations().catch(showDmError);
+      if (view === "compose") $("#post-input").focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openProfile(userId = "me") {
+      const user = userFor(userId);
+      const isMe = userId === "me";
+      const modal = $("#profile-modal");
+      $("#profile-modal-title").textContent = isMe ? "プロフィール" : "プロフィール";
+      $("#profile-modal-content").innerHTML = isMe
+        ? `<div class="profile-edit">
+            <div style="display:flex;align-items:center;gap:12px">${avatar(user, "large")}<label style="flex:1">プロフィール画像<input id="profile-image-input" type="file" accept="image/*"></label></div>
+            <label>表示名<input id="edit-name" maxlength="30" value="${escapeHtml(user.name)}"></label>
+            <label>ユーザーID<input id="edit-handle" maxlength="24" value="${escapeHtml(user.handle)}"></label>
+            <label>自己紹介<textarea id="edit-bio" maxlength="160">${escapeHtml(user.bio)}</textarea></label>
+            <div class="profile-modal-actions"><button class="secondary-btn" id="logout-button" type="button" style="margin-right:auto">ログアウト</button><button class="secondary-btn" data-close-modal>キャンセル</button><button class="primary-btn" id="save-profile">保存する</button></div>
+          </div>`
+        : `<div class="profile-view"><div class="cover"></div>${avatar(user, "large")}<h2>${escapeHtml(user.name)}</h2><div class="handle">@${escapeHtml(user.handle)}</div><p>${escapeHtml(user.bio || "")}</p><div class="profile-view-stats"><span><strong>${shortNumber(user.followers || 0)}</strong> フォロワー</span><span><strong>${data.posts.filter((post) => post.userId === user.id).length}</strong> 投稿</span></div><button class="follow-btn ${user.following ? "following" : ""}" data-follow="${escapeHtml(user.id)}">${user.following ? "フォロー中" : "フォローする"}</button> <button class="secondary-btn" data-message-user="${escapeHtml(user.id)}">メッセージ</button></div>`;
+      modal.classList.add("open");
+    }
+
+    function renderAll() {
+      renderProfileBits(); renderStories(); renderFeed(); renderTrends(); renderSuggestions(); renderNotificationCount();
+    }
+
+    $("#publish-button").addEventListener("click", async () => {
+      const text = $("#post-input").value.trim();
+      if (!text && !selectedImage) return;
+      const publishButton = $("#publish-button");
+      publishButton.disabled = true;
+      try {
+        await api("/api/posts", {
+          method: "POST",
+          body: JSON.stringify({ text, image: selectedImage, location: selectedLocation })
+        });
+        await reloadData();
+      } catch (error) {
+        alert(error.message);
+        publishButton.disabled = false;
+        return;
+      }
+      $("#post-input").value = "";
+      selectedImage = ""; selectedLocation = "";
+      $("#image-preview").classList.remove("show");
+      $("#location-label").textContent = "";
+      $("#publish-button").disabled = true;
+      setView("home");
+    });
+
+    $("#post-input").addEventListener("input", (event) => {
+      $("#publish-button").disabled = !event.target.value.trim() && !selectedImage;
+    });
+    $("#post-image").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) { alert("画像ファイルを選択してください"); event.target.value = ""; return; }
+      if (file.size > 1_400_000) { alert("画像は1.4MB以下にしてください"); event.target.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedImage = reader.result;
+        $("#preview-image").src = selectedImage;
+        $("#image-preview").classList.add("show");
+        $("#publish-button").disabled = false;
+      };
+      reader.readAsDataURL(file);
+    });
+    $("#remove-image").addEventListener("click", () => {
+      selectedImage = ""; $("#image-preview").classList.remove("show");
+      $("#publish-button").disabled = !$("#post-input").value.trim();
+    });
+    $("#location-button").addEventListener("click", () => {
+      const place = prompt("投稿に表示する場所を入力してください");
+      if (place?.trim()) {
+        selectedLocation = place.trim().slice(0, 60);
+        $("#location-label").textContent = `📍 ${selectedLocation}`;
+        $("#publish-button").disabled = false;
+      }
+    });
+
+    $("#feed").addEventListener("click", async (event) => {
+      const postElement = event.target.closest("[data-post]");
+      if (!postElement) return;
+      const post = data.posts.find((item) => item.id === postElement.dataset.post);
+      if (!post) return;
+      const action = event.target.closest("[data-action]")?.dataset.action;
+      if (action === "like" || action === "bookmark") {
+        try {
+          await api(`/api/posts/${encodeURIComponent(post.id)}/${action}`, { method: "POST", body: "{}" });
+          await reloadData();
+        } catch (error) { alert(error.message); }
+      }
+      if (action === "comments") postElement.querySelector(".comments").classList.toggle("open");
+      if (action === "share") {
+        const shareText = `${userFor(post.userId).name}の投稿: ${post.text}`;
+        try {
+          if (navigator.share) await navigator.share({ title: "mellowの投稿", text: shareText });
+          else if (navigator.clipboard) { await navigator.clipboard.writeText(shareText); alert("投稿をコピーしました"); }
+          else alert(shareText);
+        } catch (error) {
+          if (error.name !== "AbortError") { console.error("Could not share post:", error); }
+        }
+      }
+      if (event.target.closest("[data-post-menu]")) {
+        if (post.userId === "me") {
+          if (confirm("この投稿を削除しますか？")) {
+            try {
+              await api(`/api/posts/${encodeURIComponent(post.id)}`, { method: "DELETE" });
+              await reloadData();
+            } catch (error) { alert(error.message); }
+          }
+        } else {
+          alert("投稿メニュー: この投稿を報告する場合は、運営者に連絡してください。");
+        }
+      }
+    });
+
+    $("#feed").addEventListener("submit", async (event) => {
+      if (!event.target.matches(".comment-form")) return;
+      event.preventDefault();
+      const postElement = event.target.closest("[data-post]");
+      const post = data.posts.find((item) => item.id === postElement.dataset.post);
+      const input = event.target.elements.comment;
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        await api(`/api/posts/${encodeURIComponent(post.id)}/comments`, {
+          method: "POST", body: JSON.stringify({ text })
+        });
+        await reloadData();
+        const refreshed = $(`[data-post="${post.id}"]`);
+        refreshed?.querySelector(".comments").classList.add("open");
+      } catch (error) { alert(error.message); }
+    });
+
+    async function toggleFollow(userId) {
+      try {
+        await api(`/api/users/${encodeURIComponent(userId)}/follow`, { method: "POST", body: "{}" });
+        await reloadData();
+        if ($("#profile-modal").classList.contains("open")) openProfile(userId);
+      } catch (error) { alert(error.message); }
+    }
+
+    $("#feed").addEventListener("click", (event) => {
+      const author = event.target.closest(".post-author");
+      if (author) {
+        const postElement = event.target.closest("[data-post]");
+        const post = data.posts.find((item) => item.id === postElement?.dataset.post);
+        if (post) openProfile(post.userId);
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      const viewButton = event.target.closest("[data-view]");
+      if (viewButton) {
+        setView(viewButton.dataset.view);
+        if (viewButton.dataset.view === "profile") openProfile("me");
+      }
+      const followButton = event.target.closest("[data-follow]");
+      if (followButton && !event.target.closest("#feed")) toggleFollow(followButton.dataset.follow);
+      const storyButton = event.target.closest("[data-story]");
+      if (storyButton) {
+        if (storyButton.dataset.story === "me") {
+          $("#post-input").focus();
+          $("#post-input").placeholder = "ストーリーをシェアしよう...";
+        } else {
+          const user = userFor(storyButton.dataset.story);
+          $("#story-title").textContent = `${user.name} のストーリー`;
+          $("#story-content").innerHTML = `<div style="padding:24px">${avatar(user, "large")}<p>${escapeHtml(user.bio || "今日もいい一日を ✨")}</p><span style="color:#999;font-size:11px">24時間で消えるストーリー</span></div>`;
+          $("#story-modal").classList.add("open");
+        }
+      }
+      const trend = event.target.closest("[data-trend]");
+      if (trend) {
+        searchQuery = trend.dataset.trend;
+        $("#search-input").value = searchQuery;
+        setView("explore");
+      }
+      if (event.target.closest("[data-close-modal]")) $$(".modal").forEach((modal) => modal.classList.remove("open"));
+      if (event.target.classList.contains("modal")) event.target.classList.remove("open");
+    });
+
+    $("#profile-modal").addEventListener("click", async (event) => {
+      if (event.target.id === "logout-button") {
+        try {
+          await api("/api/logout", { method: "POST" });
+          currentUserId = "";
+          if (socket) socket.close();
+          $("#profile-modal").classList.remove("open");
+          $("#auth-modal").classList.add("open");
+        } catch (error) { alert(error.message); }
+      }
+      if (event.target.closest("[data-message-user]")) {
+        const targetId = event.target.closest("[data-message-user]").dataset.messageUser;
+        $("#profile-modal").classList.remove("open");
+        setView("messages");
+        await startConversation(targetId);
+      }
+      if (event.target.id === "save-profile") {
+        const name = $("#edit-name").value.trim();
+        const handle = $("#edit-handle").value.trim().replace(/^@/, "").replace(/[^a-zA-Z0-9._]/g, "");
+        if (!name || !handle) { alert("表示名とユーザーIDを入力してください"); return; }
+        try {
+          await api("/api/profile", {
+            method: "PUT",
+            body: JSON.stringify({
+              name: name.slice(0, 30),
+              handle: handle.slice(0, 24),
+              bio: $("#edit-bio").value.trim().slice(0, 160),
+              image: data.profile.image || ""
+            })
+          });
+          await reloadData();
+          $("#profile-modal").classList.remove("open");
+        } catch (error) { alert(error.message); }
+      }
+    });
+    $("#profile-modal").addEventListener("change", (event) => {
+      if (event.target.id !== "profile-image-input") return;
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/") || file.size > 1_500_000) { alert("1.5MB以下の画像を選んでください"); event.target.value = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        data.profile.image = reader.result;
+        openProfile("me");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $$(".auth-tabs button").forEach((button) => button.addEventListener("click", () => {
+      authMode = button.dataset.authMode;
+      $$(".auth-tabs button").forEach((tab) => tab.classList.toggle("active", tab === button));
+      const registering = authMode === "register";
+      $("#auth-name-label").hidden = !registering;
+      $("#auth-name").required = registering;
+      $("#auth-name").autocomplete = registering ? "name" : "off";
+      $("#auth-password").autocomplete = registering ? "new-password" : "current-password";
+      $("#auth-submit").textContent = registering ? "アカウントを作成" : "ログイン";
+      $("#auth-error").textContent = "";
+      $("#auth-help").textContent = registering
+        ? "パスワードは8文字以上。ユーザーIDは英数字・_・. が使えます。"
+        : "作成済みのユーザーIDとパスワードを入力してください。";
+    }));
+
+    $("#auth-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      $("#auth-submit").disabled = true;
+      $("#auth-error").textContent = "";
+      try {
+        await authRequest(authMode, new FormData(event.target));
+      } catch (error) {
+        $("#auth-error").textContent = error.message;
+      } finally {
+        $("#auth-submit").disabled = false;
+      }
+    });
+
+    $$(".feed-tabs button").forEach((button) => button.addEventListener("click", () => {
+      activeFeed = button.dataset.feed;
+      $$(".feed-tabs button").forEach((tab) => tab.classList.toggle("active", tab === button));
+      renderFeed();
+    }));
+    $("#search-input").addEventListener("input", (event) => {
+      searchQuery = event.target.value.trim();
+      if (searchQuery) setView("explore");
+      else renderFeed();
+    });
+    $("#search-toggle").addEventListener("click", () => {
+      $("#search-wrap").classList.toggle("show");
+      if ($("#search-wrap").classList.contains("show")) $("#search-input").focus();
+    });
+    $("#refresh-users").addEventListener("click", () => {
+      data.users.sort(() => Math.random() - .5);
+      renderSuggestions();
+    });
+    $("#stories").addEventListener("click", (event) => {
+      const story = event.target.closest("[data-story]");
+      if (story && story.dataset.story !== "me") return;
+    });
+
+    requireLogin().catch((error) => {
+      console.error("Could not start mellow:", error);
+      $("#auth-error").textContent = "サーバーに接続できません。server.jsを起動してください。";
+    });
+  </script>
+</body>
+</html>
