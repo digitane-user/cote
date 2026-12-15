@@ -717,6 +717,7 @@
     let authMode = "register";
     let currentUserId = "";
     let dmSearchTimer = 0;
+    let pendingProfileImage = "";
 
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -1100,6 +1101,7 @@
       const user = userFor(userId);
       const isMe = userId === "me";
       const modal = $("#profile-modal");
+      pendingProfileImage = isMe ? (user.image || "") : "";
       $("#profile-modal-title").textContent = isMe ? "プロフィール" : "プロフィール";
       $("#profile-modal-content").innerHTML = isMe
         ? `<div class="profile-edit">
@@ -1269,8 +1271,11 @@
         $("#search-input").value = searchQuery;
         setView("explore");
       }
-      if (event.target.closest("[data-close-modal]")) $$(".modal").forEach((modal) => modal.classList.remove("open"));
-      if (event.target.classList.contains("modal")) event.target.classList.remove("open");
+      const closeButton = event.target.closest("[data-close-modal]");
+      if (closeButton) closeButton.closest(".modal")?.classList.remove("open");
+      if (event.target.classList.contains("modal") && event.target.id !== "profile-modal") {
+        event.target.classList.remove("open");
+      }
     });
 
     $("#profile-modal").addEventListener("click", async (event) => {
@@ -1300,7 +1305,7 @@
               name: name.slice(0, 30),
               handle: handle.slice(0, 24),
               bio: $("#edit-bio").value.trim().slice(0, 160),
-              image: data.profile.image || ""
+              image: pendingProfileImage
             })
           });
           await reloadData();
@@ -1315,9 +1320,13 @@
       if (!file.type.startsWith("image/") || file.size > 1_500_000) { alert("1.5MB以下の画像を選んでください"); event.target.value = ""; return; }
       const reader = new FileReader();
       reader.onload = () => {
-        data.profile.image = reader.result;
-        openProfile("me");
+        pendingProfileImage = reader.result;
+        const preview = $(".profile-edit .avatar", $("#profile-modal-content"));
+        if (preview) {
+          preview.innerHTML = `<img src="${escapeHtml(pendingProfileImage)}" alt="">`;
+        }
       };
+      reader.onerror = () => alert("画像を読み込めませんでした。別の画像を選んでください。");
       reader.readAsDataURL(file);
     });
 
