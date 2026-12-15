@@ -442,6 +442,21 @@
     .auth-remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
     .auth-error { min-height: 18px; margin: 0; color: #c54d6e; font-size: 11px; text-align: center; }
     .auth-help { margin: 11px 0 0; color: #999aa5; font-size: 10px; text-align: center; }
+    .startup-screen {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(246,247,251,.97);
+      text-align: center;
+    }
+    .startup-screen[hidden] { display: none; }
+    .startup-card { width: min(390px, 100%); padding: 25px; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: var(--shadow); }
+    .startup-card h2 { margin: 12px 0 5px; font-size: 18px; }
+    .startup-card p { margin: 0 0 14px; color: var(--muted); font-size: 12px; }
+    .startup-card .brand { margin: auto; }
 
     .modal {
       position: fixed;
@@ -669,7 +684,16 @@
     </section>
   </div>
 
-  <div class="modal open" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <div class="startup-screen" id="startup-screen" role="status" aria-live="polite">
+    <div class="startup-card">
+      <div class="brand"><span class="brand-mark">m</span>mellow</div>
+      <h2>接続を確認中...</h2>
+      <p id="startup-message">ログイン状態を確認しています。</p>
+      <button class="primary-btn" id="startup-retry" type="button" hidden>もう一度試す</button>
+    </div>
+  </div>
+
+  <div class="modal" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <section class="modal-card auth-card">
       <div class="brand auth-brand"><span class="brand-mark">m</span>mellow</div>
       <h2 id="auth-title" style="margin:0;text-align:center;font-size:21px">SNSを通じて巡り合おう</h2>
@@ -731,7 +755,11 @@
         headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...options.headers }
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || `通信に失敗しました (${response.status})`);
+      if (!response.ok) {
+        const error = new Error(payload.error || `通信に失敗しました (${response.status})`);
+        error.status = response.status;
+        throw error;
+      }
       return payload;
     }
 
@@ -749,13 +777,29 @@
     }
 
     async function requireLogin() {
+      const startupScreen = $("#startup-screen");
+      const retryButton = $("#startup-retry");
+      retryButton.disabled = true;
+      retryButton.hidden = true;
+      $("#startup-message").textContent = "ログイン状態を確認しています。";
+      startupScreen.hidden = false;
       try {
         await reloadData();
+        startupScreen.hidden = true;
         $("#auth-modal").classList.remove("open");
         connectRealtime();
       } catch (error) {
-        if (error.message !== "ログインしてください") console.error("Could not load mellow:", error);
-        $("#auth-modal").classList.add("open");
+        if (error.status === 401) {
+          startupScreen.hidden = true;
+          $("#auth-modal").classList.add("open");
+          return;
+        }
+        console.error("Could not verify mellow session:", error);
+        $("#startup-message").textContent = "サーバーに接続できませんでした。少し待ってからもう一度試してください。";
+        retryButton.hidden = false;
+        startupScreen.hidden = false;
+      } finally {
+        retryButton.disabled = false;
       }
     }
 
@@ -772,6 +816,7 @@
       });
       data.profile = result.user;
       currentUserId = result.user.id;
+      $("#startup-screen").hidden = true;
       $("#auth-modal").classList.remove("open");
       await reloadData();
       connectRealtime();
@@ -1345,6 +1390,8 @@
         ? "パスワードは8文字以上。ユーザーIDは英数字・_・. が使えます。"
         : "作成済みのユーザーIDとパスワードを入力してください。";
     }));
+
+    $("#startup-retry").addEventListener("click", () => requireLogin());
 
     $("#auth-form").addEventListener("submit", async (event) => {
       event.preventDefault();
