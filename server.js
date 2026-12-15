@@ -97,15 +97,16 @@ function sessionUser(req) {
   return database.users.find((user) => user.id === session.userId) || null;
 }
 
-function issueSession(req, res, user) {
+function issueSession(req, res, user, rememberDevice) {
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = Date.now() + SESSION_LIFETIME;
   database.sessions = database.sessions.filter((session) => session.expiresAt > Date.now());
   database.sessions.push({ tokenHash: hashSession(token), userId: user.id, expiresAt });
   saveDatabase();
   const secure = req.headers["x-forwarded-proto"] === "https" || req.socket.encrypted;
+  const persistence = rememberDevice ? `; Max-Age=${SESSION_LIFETIME / 1000}` : "";
   res.setHeader("Set-Cookie",
-    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_LIFETIME / 1000}${secure ? "; Secure" : ""}`);
+    `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/${persistence}${secure ? "; Secure" : ""}`);
 }
 
 function publicUser(user, viewerId) {
@@ -272,7 +273,7 @@ async function handleApi(req, res, url) {
     };
     database.users.push(user);
     saveDatabase();
-    issueSession(req, res, user);
+    issueSession(req, res, user, body.rememberDevice === true);
     json(res, 201, { user: meProfile(user) });
     return;
   }
@@ -288,7 +289,7 @@ async function handleApi(req, res, url) {
     if (attempt.length !== expected.length || !crypto.timingSafeEqual(attempt, expected)) {
       throw Object.assign(new Error("ユーザーIDまたはパスワードが違います"), { status: 401 });
     }
-    issueSession(req, res, user);
+    issueSession(req, res, user, body.rememberDevice === true);
     json(res, 200, { user: meProfile(user) });
     return;
   }

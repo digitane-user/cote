@@ -437,6 +437,8 @@
     .auth-form label { display: grid; gap: 5px; color: #696b79; font-size: 11px; font-weight: 700; }
     .auth-form input { width: 100%; height: 41px; border: 1px solid var(--line); border-radius: 10px; outline: 0; padding: 0 11px; }
     .auth-form input:focus { border-color: #c4c0fa; }
+    .auth-remember { display: flex !important; grid-template-columns: auto 1fr; align-items: center; gap: 8px !important; color: #777987 !important; font-weight: 500 !important; }
+    .auth-remember input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
     .auth-error { min-height: 18px; margin: 0; color: #c54d6e; font-size: 11px; text-align: center; }
     .auth-help { margin: 11px 0 0; color: #999aa5; font-size: 10px; text-align: center; }
 
@@ -679,6 +681,7 @@
         <label id="auth-name-label">表示名<input id="auth-name" name="name" maxlength="30" autocomplete="name" required></label>
         <label>ユーザーID<input id="auth-username" name="username" minlength="3" maxlength="24" autocomplete="username" placeholder="例: myname" required></label>
         <label>パスワード<input id="auth-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+        <label class="auth-remember"><input id="remember-device" name="rememberDevice" type="checkbox" checked>この端末でログイン状態を30日間保持</label>
         <button class="primary-btn" id="auth-submit" type="submit">アカウントを作成</button>
         <p class="auth-error" id="auth-error" role="alert"></p>
       </form>
@@ -758,7 +761,8 @@
       const body = {
         name: formData.get("name"),
         username: formData.get("username"),
-        password: formData.get("password")
+        password: formData.get("password"),
+        rememberDevice: formData.get("rememberDevice") === "on"
       };
       const result = await api(mode === "register" ? "/api/register" : "/api/login", {
         method: "POST",
@@ -1324,6 +1328,7 @@
       $("#auth-name").required = registering;
       $("#auth-name").autocomplete = registering ? "name" : "off";
       $("#auth-password").autocomplete = registering ? "new-password" : "current-password";
+      $("#remember-device").checked = true;
       $("#auth-submit").textContent = registering ? "アカウントを作成" : "ログイン";
       $("#auth-error").textContent = "";
       $("#auth-help").textContent = registering
